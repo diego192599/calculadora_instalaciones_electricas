@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analizador de Instalaciones Eléctricas</title>
+
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <header class="encabezado">
+        <div>
+            <p class="titulo-superior">INSTALACIONES ELÉCTRICAS</p>
+
+            <h1>Analizador de instalación eléctrica</h1>
+
+            <p>
+                Herramienta académica para calcular carga, seleccionar
+                conductores, revisar caída de tensión y factor de relleno.
+            </p>
+        </div>
+
+        <div class="marca">IE</div>
+    </header>
+
+    <main class="contenedor">
+        <section class="introduccion">
+            <h2>¿Cómo utilizar el programa?</h2>
+
+            <p>
+                Complete los módulos en el orden indicado. El programa calcula
+                los datos faltantes cuando sea posible y explica el resultado.
+            </p>
+
+            <ol>
+                <li>Ingrese los datos de carga.</li>
+                <li>Analice el conductor recomendado.</li>
+                <li>Revise la caída de tensión.</li>
+                <li>Verifique el espacio disponible dentro del tubo conduit.</li>
+                <li>Consulte el resumen final.</li>
+            </ol>
+        </section>
+
+        <nav class="navegacion-pestanas">
+            <button class="pestana activa" data-tab="datos-generales">
+                1. Datos de carga
+            </button>
+
+            <button class="pestana" data-tab="conductores">
+                2. Conductores
+            </button>
+
+            <button class="pestana" data-tab="caida-tension">
+                3. Caída de tensión
+            </button>
+
+            <button class="pestana" data-tab="relleno">
+                4. Relleno de tubo
+            </button>
+
+            <button class="pestana" data-tab="resumen">
+                5. Resumen final
+            </button>
+        </nav>
+
+        <!-- DATOS GENERALES -->
+        <section id="datos-generales" class="contenido-pestana activa">
+            <div class="tarjeta">
+                <div class="encabezado-seccion">
+                    <span class="numero-paso">1</span>
+
+                    <div>
+                        <h2>Datos de la carga</h2>
+
+                        <p>
+                            Ingrese el voltaje y al menos uno de estos datos:
+                            potencia o corriente.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid-formulario">
+                    <div class="campo">
+                        <label for="voltaje">Voltaje del sistema (V)</label>
+
+                        <input
+                            type="number"
+                            id="voltaje"
+                            placeholder="Ejemplo: 120"
+                            min="1"
+                            step="0.01"
+                        >
+
+                        <small>Ejemplo: 120 V.</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="potencia">Potencia de la carga (W)</label>
+
+                        <input
+                            type="number"
+                            id="potencia"
+                            placeholder="Ejemplo: 1200"
+                            min="0"
+                            step="0.01"
+                        >
+
+                        <small>
+                            Ingrese la potencia en watts si la conoce.
+                        </small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="corriente">Corriente de la carga (A)</label>
+
+                        <input
+                            type="number"
+                            id="corriente"
+                            placeholder="Opcional"
+                            min="0"
+                            step="0.01"
+                        >
+
+                        <small>
+                            Si no conoce la corriente, el programa la calcula.
+                        </small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="longitud">
+                            Distancia del tablero a la carga (m)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="longitud"
+                            placeholder="Ejemplo: 15"
+                            min="0"
+                            step="0.01"
+                        >
+
+                        <small>
+                            Ingrese solamente la distancia de ida.
+                            El programa calculará el regreso automáticamente.
+                        </small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="material">Material del conductor</label>
+
+                        <select id="material">
+                            <option value="cobre">Cobre</option>
+                            <option value="aluminio">Aluminio</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="caidaMaxima">
+                            Caída máxima permitida (%)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="caidaMaxima"
+                            value="3"
+                            min="0.1"
+                            step="0.1"
+                        >
+
+                        <small>
+                            Para práctica se utiliza 3 % como valor inicial.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="grupo-botones">
+                    <button id="btnCalcularCarga" class="boton principal">
+                        Calcular datos de carga
+                    </button>
+
+                    <button id="btnLimpiar" class="boton secundario">
+                        Limpiar formulario
+                    </button>
+                </div>
+
+                <div id="respuestaCarga" class="mensaje neutral">
+                    Ingrese el voltaje y la potencia o corriente para empezar.
+                </div>
+
+                <details class="detalle-calculo">
+                    <summary>Ver procedimiento de cálculo</summary>
+
+                    <div id="pasosCarga">
+                        El procedimiento aparecerá después de calcular la carga.
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- CONDUCTORES -->
+        <section id="conductores" class="contenido-pestana">
+            <div class="tarjeta">
+                <div class="encabezado-seccion">
+                    <span class="numero-paso">2</span>
+
+                    <div>
+                        <h2>Análisis de conductor</h2>
+
+                        <p>
+                            Indique dónde estará instalado el conductor y revise
+                            el calibre recomendado.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid-formulario">
+                    <div class="campo">
+                        <label for="ubicacion">Lugar de instalación</label>
+
+                        <select id="ubicacion">
+                            <option value="interior">Interior seco</option>
+                            <option value="conduit">
+                                Interior dentro de tubo conduit
+                            </option>
+                            <option value="humedo">
+                                Exterior o lugar húmedo
+                            </option>
+                            <option value="enterrado">Enterrado</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="tipoConductor">Tipo de conductor</label>
+
+                        <select id="tipoConductor">
+                            <option value="fase">Fase</option>
+                            <option value="neutro">Neutro</option>
+                            <option value="tierra">Tierra</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="aislamiento">
+                            Tipo de aislamiento
+                        </label>
+
+                        <select id="aislamiento">
+                            <option value="automatico">
+                                Sugerir automáticamente
+                            </option>
+                            <option value="THHN">THHN</option>
+                            <option value="THWN-2">THWN-2</option>
+                            <option value="PVC">PVC</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="calibreSeleccionado">
+                            Calibre inicial a revisar
+                        </label>
+
+                        <select id="calibreSeleccionado"></select>
+                    </div>
+                </div>
+
+                <button id="btnAnalizarConductor" class="boton principal">
+                    Analizar y recomendar conductor
+                </button>
+
+                <div id="respuestaConductor" class="mensaje neutral">
+                    Primero complete los datos de carga.
+                </div>
+
+                <div class="resultados-grid">
+                    <div class="resultado">
+                        <span>Corriente utilizada</span>
+                        <strong id="resultadoCorriente">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Aislamiento sugerido</span>
+                        <strong id="resultadoAislamiento">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Calibre recomendado</span>
+                        <strong id="resultadoCalibre">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Corriente máxima del calibre</span>
+                        <strong id="resultadoAmpacidad">--</strong>
+                    </div>
+                </div>
+
+                <details class="detalle-calculo">
+                    <summary>Ver procedimiento de recomendación</summary>
+
+                    <div id="pasosConductores">
+                        El procedimiento aparecerá después del análisis.
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- CAÍDA DE TENSIÓN -->
+        <section id="caida-tension" class="contenido-pestana">
+            <div class="tarjeta">
+                <div class="encabezado-seccion">
+                    <span class="numero-paso">3</span>
+
+                    <div>
+                        <h2>Caída de tensión del circuito</h2>
+
+                        <p>
+                            Para este cálculo se considera recorrido de ida y
+                            regreso: si ingresa 15 m, el recorrido eléctrico será
+                            30 m.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid-formulario">
+                    <div class="campo">
+                        <label for="calibreCaida">
+                            Calibre para calcular caída
+                        </label>
+
+                        <select id="calibreCaida"></select>
+                    </div>
+                </div>
+
+                <div class="grupo-botones">
+                    <button id="btnCalcularCaida" class="boton principal">
+                        Calcular caída de tensión
+                    </button>
+
+                    <button id="btnSugerirCalibre" class="boton secundario">
+                        Buscar calibre adecuado
+                    </button>
+                </div>
+
+                <div id="respuestaCaida" class="mensaje neutral">
+                    Primero complete los datos de carga y la distancia.
+                </div>
+
+                <div class="resultados-grid">
+                    <div class="resultado">
+                        <span>Longitud de ida</span>
+                        <strong id="resultadoLongitudIda">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Longitud total: ida y regreso</span>
+                        <strong id="resultadoLongitudTotal">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Resistencia del recorrido</span>
+                        <strong id="resultadoResistencia">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Caída de tensión</span>
+                        <strong id="resultadoCaidaVoltaje">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Porcentaje de caída</span>
+                        <strong id="resultadoPorcentajeCaida">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Límite permitido</span>
+                        <strong id="resultadoLimiteCaida">--</strong>
+                    </div>
+                </div>
+
+                <details class="detalle-calculo">
+                    <summary>Ver procedimiento de caída de tensión</summary>
+
+                    <div id="pasosCaida">
+                        El procedimiento aparecerá después del cálculo.
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- RELLENO -->
+        <section id="relleno" class="contenido-pestana">
+            <div class="tarjeta">
+                <div class="encabezado-seccion">
+                    <span class="numero-paso">4</span>
+
+                    <div>
+                        <h2>Factor de relleno del tubo conduit</h2>
+
+                        <p>
+                            Agregue los conductores que pasarán dentro del mismo
+                            tubo y luego revise si el tubo tiene espacio suficiente.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="fila-agregar">
+                    <div class="campo">
+                        <label for="calibreRelleno">
+                            Calibre del conductor
+                        </label>
+
+                        <select id="calibreRelleno"></select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="cantidadRelleno">
+                            Cantidad de conductores
+                        </label>
+
+                        <input
+                            type="number"
+                            id="cantidadRelleno"
+                            value="1"
+                            min="1"
+                            step="1"
+                        >
+                    </div>
+
+                    <button id="btnAgregarConductor" class="boton principal">
+                        Agregar conductor
+                    </button>
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Calibre</th>
+                                <th>Área por conductor</th>
+                                <th>Cantidad</th>
+                                <th>Área total</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cuerpoTablaConductores">
+                            <tr>
+                                <td colspan="5" class="tabla-vacia">
+                                    Aún no se han agregado conductores.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid-formulario espacio-superior">
+                    <div class="campo">
+                        <label for="tuboSeleccionado">
+                            Tamaño del tubo conduit
+                        </label>
+
+                        <select id="tuboSeleccionado"></select>
+                    </div>
+                </div>
+
+                <div class="grupo-botones">
+                    <button id="btnCalcularRelleno" class="boton principal">
+                        Calcular factor de relleno
+                    </button>
+
+                    <button id="btnSugerirTubo" class="boton secundario">
+                        Sugerir tubo adecuado
+                    </button>
+                </div>
+
+                <div id="respuestaRelleno" class="mensaje neutral">
+                    Agregue los conductores que irán dentro del tubo.
+                </div>
+
+                <div class="resultados-grid">
+                    <div class="resultado">
+                        <span>Cantidad total de conductores</span>
+                        <strong id="resultadoCantidadConductores">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Área total de conductores</span>
+                        <strong id="resultadoAreaConductores">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Área interna del tubo</span>
+                        <strong id="resultadoAreaTubo">--</strong>
+                    </div>
+
+                    <div class="resultado">
+                        <span>Factor de relleno</span>
+                        <strong id="resultadoRelleno">--</strong>
+                    </div>
+                </div>
+
+                <details class="detalle-calculo">
+                    <summary>Ver procedimiento de relleno</summary>
+
+                    <div id="pasosRelleno">
+                        El procedimiento aparecerá después del cálculo.
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- RESUMEN -->
+        <section id="resumen" class="contenido-pestana">
+            <div class="tarjeta">
+                <h2>Resumen final de la instalación</h2>
+
+                <div id="estadoGeneral" class="estado-general neutral">
+                    Complete los módulos para obtener el resultado final.
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aspecto analizado</th>
+                                <th>Resultado</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>Datos de carga</td>
+                                <td id="resumenCarga">Pendiente</td>
+                                <td id="resumenEstadoCarga">Pendiente</td>
+                            </tr>
+
+                            <tr>
+                                <td>Conductor eléctrico</td>
+                                <td id="resumenConductor">Pendiente</td>
+                                <td id="resumenEstadoConductor">Pendiente</td>
+                            </tr>
+
+                            <tr>
+                                <td>Caída de tensión</td>
+                                <td id="resumenCaida">Pendiente</td>
+                                <td id="resumenEstadoCaida">Pendiente</td>
+                            </tr>
+
+                            <tr>
+                                <td>Factor de relleno</td>
+                                <td id="resumenRelleno">Pendiente</td>
+                                <td id="resumenEstadoRelleno">Pendiente</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="recomendaciones">
+                    <h3>Recomendaciones</h3>
+
+                    <div id="textoRecomendaciones">
+                        Complete los módulos para recibir recomendaciones.
+                    </div>
+                </div>
+
+                <div class="grupo-botones">
+                    <button id="btnCasoCumple" class="boton ejemplo">
+                        Cargar caso que cumple
+                    </button>
+
+                    <button id="btnCasoCaida" class="boton ejemplo">
+                        Cargar caso de caída alta
+                    </button>
+
+                    <button id="btnCasoRelleno" class="boton ejemplo">
+                        Cargar caso de relleno alto
+                    </button>
+                </div>
+
+                <p class="nota">
+                    Nota académica: los valores de calibres, ampacidad,
+                    aislamiento y dimensiones de tubos son referencias de ejemplo.
+                    Deben verificarse con las tablas y normas indicadas por el docente.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Proyecto académico de Instalaciones Eléctricas</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
